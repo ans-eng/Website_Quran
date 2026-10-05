@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='bootstrap/css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{url_for('static', filename='bootstrap/js/bootstrap.min.js')}}">
+</head>
+<style>
+    @font-face {
+        font-family: "LPMQ";
+        src: url("/static/LPMQ IsepMisbah.ttf")format("truetype");
+        font-weight: normal;
+        font-style: normal;
+    }
+    .navbar a {
+        background: transparent;
+        text-decoration: none;
+        position: absolute;
+        padding: 12px;
+        color: white;
+        margin-right: 40px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .title {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .card.body {
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid rgba(0,0,0,.2);
+    }
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+    .nomor-ayat {
+        font-weight: bold;
+    }
+    .teks-arab {
+        font-family: "LPMQ", serif;
+        line-height: 3rem;
+    }
+
+
+    @media (max-width:819px) {
+        .title span {
+            font-size: 17px;
+        }
+        .title span.h1 {
+            max-width: 40%;
+            text-wrap: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+</style>
+<body>
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <a href="{{ url_for('doa') }}">Back</a>
+        <div class="container-fluid justify-content-center">
+            <div class="title">
+                <span class="navbar-brand mb-0 h1">{{ key }}</span>
+                <span class="navbar-brand"> : </span>
+                <span class="navbar-brand mb-0 h2">{{ data.__len__() }}</span>
+            </div>
+        </div>
+    </nav>
+    {% for doa in data %}
+        <div class="container">
+            <div class="row">
+                <div class="card body mt-5">
+                    <div class="card-body">
+                        <p class="nomor-ayat text-center">{{ doa["nama"] }}</p>
+                        <h3 dir="rtl" class="teks-arab text-end mb-4">{{ doa["ar"] }}</h3>
+                        <p class="ayat-latin">{{ doa["tr"] }}</p>
+                        <p>{{ doa["idn"] }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</body>
+</html>

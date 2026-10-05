@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='bootstrap/css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{url_for('static', filename='bootstrap/js/bootstrap.min.js')}}">
+</head>
+<style>
+    @font-face {
+        font-family: "LPMQ";
+        src: url("/static/LPMQ IsepMisbah.ttf")format("truetype");
+        font-weight: normal;
+        font-style: normal;
+    }
+    h3.teks-arab {
+        font-family: "LPMQ", serif;
+        /* font-family: "Noto Naskh Arabic", serif; */
+        font-size: 25px;
+        font-weight: normal;
+        line-height: 3rem;
+
+    }
+    .navbar a {
+        background: transparent;
+        text-decoration: none;
+        position: absolute;
+        padding: 12px;
+        color: white;
+        margin-right: 40px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .card.body {
+        border: none;
+    }
+    .card.body .card-body {
+        position: relative;
+        overflow: hidden;
+    }
+    .card-body .btn {
+        background-color: rgb(180, 185, 185);
+        border-color: rgb(180, 185, 185);
+        font-weight: bold;
+    }
+    .card-body .btns {
+        display: none;
+    }
+    .card-body .btns.active {
+        display: block;
+    }
+    .card-body .btn.play {
+        background-color: rgb(3, 146, 146);
+        border-color: rgb(3, 146, 146);
+        display: none;
+    }
+    .card-body .btn.play.active {
+        display: block;
+    }
+    .card-body .btn.stop:hover {
+        background-color: rgb(221, 13, 13);
+        border-color: rgb(221, 13, 13);    
+    }
+    .card-body .btn.pause:hover {
+        background-color: rgb(18, 132, 238);
+        border-color: rgb(18, 132, 238);
+    }
+    .card.body p.ayat-latin {
+        color: rgb(3, 146, 146);
+    }
+    .progress-bg {
+        position: absolute;
+        top: 0;
+        border-radius: 6px;
+        left: 0;
+        height: 100%;
+        width: 0%;
+        background: rgba(3, 146, 146, 0.2);
+        pointer-events: none;
+    }
+    .nomor-ayat {
+        padding: 3px;
+        margin-bottom: 18px;
+        max-width: 35px;
+        max-height: 35px;
+        border-radius: 50%;
+        transition: .2s ease-in;
+    }
+    .nomor-ayat:hover {
+        cursor: pointer;
+        color: white;
+        background: rgb(3, 146, 146);
+    }
+</style>
+<body>
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <a href="{{ url_for('indeks') }}">Back</a>
+        <div class="container-fluid justify-content-center">
+            <span class="navbar-brand mb-0 h1">{{ data["namaLatin"] }} : {{ data["jumlahAyat"] }}</span>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card header mb-4 mt-4">
+                    <div class="card-body">
+                        <strong>{{ data["namaLatin"] }}</strong>
+                        <p>Jumlah Ayat: {{ data["jumlahAyat"] }}</p>
+                        <button id="btn-play" class="btn play active btn-primary" onclick="playAudio(0)">Putar</button>
+                        <div id="btns" class="btns">
+                            <button id="btn-stop" class="btn stop btn-primary" onclick="stopAudio()">Stop</button>
+                            <button id="btn-pause" class="btn pause btn-primary" onclick="pauseAudio()">Jeda</button>
+                        </div>
+                    </div>
+                </div>
+                {% for ayat in data["ayat"] %}
+                    <div class="card body">
+                        <div class="card-body">
+
+                            <div class="progress-bg"></div>
+
+                            <p class="nomor-ayat text-center" 
+                                data-nomor="{{ ayat['nomorAyat'] }}" 
+                                data-nomor-surat="{{ data['nomor'] }}" 
+                                data-nama-latin="{{ data['namaLatin'] }}" 
+                                data-arti="{{ data['arti'] }}" 
+                                data-nomor-ayat="{{ ayat['nomorAyat'] }}" 
+                                data-href="{{ url_for('detailSurat', id=data['nomor']-1) }}" 
+                                onclick="playHold(this)">{{ ayat["nomorAyat"] }}</p>
+                            <h3 dir="rtl" class="teks-arab text-end mb-4">{{ ayat["teksArab"] }}</h3>
+                            <p class="ayat-latin">{{ ayat["teksLatin"] }}</p>
+                            <p>{{ ayat["teksIndonesia"] }}</p>
+                            <audio preload="none" src="{{ ayat['audio']['05'] }}" class="audio" id="audio-{{ ayat['nomorAyat'] }}"></audio>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    function playHold(el) {
+        const nomor = el.dataset.nomor;
+        const card = el.closest(".card-body");
+        const audio = document.getElementById("audio-" + nomor);
+        const progress = card.querySelector(".progress-bg");
+
+        const playingAudio = Array.from(document.querySelectorAll("audio"))
+        .find(a => !a.paused && a !== audio);
+
+        if (playingAudio) {
+            return;
+        }
+        if (audio.paused) {
+            audio.play();
+            interval = setInterval(() => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progress.style.width = percent + "%";
+            }
+            }, 16);
+
+            audio.addEventListener("ended", () => {
+                progress.style.width = "0%";
+                audio.currentTime = 0;
+            });
+        } else {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+    }
+
+    const audios = Array.from(document.querySelectorAll("audio"));
+    let currentIndex = 0;
+    let currentAudio = null;
+    let interval = null;
+    let stopped = false;
+    let isPaused = false;
+
+    function stopAudio(){
+        const btnPlay = document.getElementById("btn-play");
+        const btns = document.getElementById("btns");
+        const btnPause = document.getElementById("btn-pause");
+
+        btnPlay.classList.add("active");
+        btns.classList.remove("active");
+        btnPause.textContent = "Jeda";
+
+        stopped = true;
+        isPaused = false;
+
+        if (interval) {
+            clearInterval(interval);
+            interval = null;
+        }
+
+        // document.querySelectorAll("audio").forEach(a => {
+
+        //     a.pause();
+        //     a.currentTime = 0;
+        //     a.onended = null;
+
+        //     a.src = a.src;
+        // });
+
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio.onended = null;
+        }
+
+        if (interval){
+            clearInterval(interval);
+            interval = null;
+        }
+
+        document.querySelectorAll(".progress-bg").forEach(p => {
+            p.style.width = "0%";
+        });
+
+        currentAudio = null;
+        currentIndex = 0;
+    }
+
+    function pauseAudio(){
+
+        const btnPause = document.getElementById("btn-pause");
+
+        if (!currentAudio) return;
+
+        if (stopped) return;
+
+        if (currentAudio.paused) {
+
+            btnPause.textContent = "Jeda";
+
+            currentAudio.play();
+
+            if (interval) {
+                clearInterval(interval);
+            }
+
+            interval = setInterval(() => {
+                if (stopped) {
+                    clearInterval(interval);
+                    interval = null;
+                    return;
+                }
+
+                if (currentAudio.duration) {
+
+                    const percent =
+                        (currentAudio.currentTime / currentAudio.duration) * 100;
+
+                    const progress = currentAudio
+                        .closest(".card-body")
+                        .querySelector(".progress-bg");
+
+                    progress.style.width = percent + "%";
+                }
+
+            }, 80);
+
+        }
+        else {
+
+            btnPause.textContent = "Lanjut";
+
+            currentAudio.pause();
+
+            if (interval) {
+                clearInterval(interval);
+                interval = null;
+            }
+        }
+    }
+
+    function playAudio(index) {
+
+        stopped = false;
+        isPaused = false;
+
+        if (index >= audios.length) return;
+
+        // const audio = audios[index];
+        const audio = audios[index];
+
+        if (!audio.src) {
+            audio.src = audio.dataset.src;
+        }
+        const card = audio.closest(".card-body");
+        const progress = card.querySelector(".progress-bg");
+        const btnPlay = document.getElementById("btn-play");
+        const btns = document.getElementById("btns");
+
+        const playingAudio = Array.from(document.querySelectorAll("audio"))
+        .find(a => !a.paused && a !== audio);
+        if (playingAudio) {
+            return;
+        }   
+
+        btnPlay.classList.remove("active");
+        btns.classList.add("active");
+
+        audios.forEach(a => {
+            if (a !== audio) {
+                a.pause();
+                a.currentTime = 0;
+                a.onended = null;
+                a.preload = "none";
+            }
+        });
+        audio.preload = "auto";
+
+        if (interval) {
+            clearInterval(interval);
+            interval = null;
+        }
+
+        currentIndex = index;
+        currentAudio = audio;
+
+        card.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        // ▶️ play
+        audio.play().catch(err => console.log(err));
+
+        // ⭐ progress (lebih ringan dari 16ms)
+        interval = setInterval(() => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progress.style.width = percent + "%";
+            }
+        }, 16); // 🔥 80ms jauh lebih ringan
+
+        audio.onended = null;
+        audio.onended = () => {
+
+            clearInterval(interval);
+
+            btnPlay.classList.add("active");
+            btns.classList.remove("active");
+
+            progress.style.width = "0%";
+            audio.currentTime = 0;
+
+            if (stopped) return;
+
+            playAudio(currentIndex + 1);
+        };
+    }
+
+
+    const btn = document.querySelectorAll(".nomor-ayat");
+    
+    btn.forEach(div => {
+        let holderTime;
+
+        div.onpointerdown = () => {
+            holderTime = setTimeout(() => {
+                const url = "/history";
+                const data = {
+                    nomor:div.dataset.nomorSurat,
+                    namaLatin:div.dataset.namaLatin,
+                    arti:div.dataset.arti,
+                    nomorAyat:div.dataset.nomorAyat,
+                    href:div.dataset.href
+                };
+                localStorage.setItem("history", JSON.stringify(data));
+                window.location.href = url;
+            }, 1000)
+        }
+        div.onpointerup = () => {
+            clearTimeout(holderTime);
+        }
+    })
+</script>
+</html>
