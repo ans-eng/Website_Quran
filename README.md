@@ -55,7 +55,8 @@ website_quran/
 ├── LICENSE               # File lisensi MIT
 ├── main.py               # File utama
 ├── Surat.json
-└── README.md             # Dokumentasi proyek
+├── README.md             # Dokumentasi proyek
+└── requirements.txt      # Dependancies Proyek
 ```
 
 ---
