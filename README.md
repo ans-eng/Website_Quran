@@ -30,7 +30,7 @@ Aplikasi web Al-Qur'an digital berbasis **Python Flask** yang responsif, ringan,
 
 ## 📸 Tangkapan Layar (Screenshots)
 
-| Daftar Surat | Detail Surat & Audio | Asmaul Husna | Kumpulan Doa |
+| Daftar Surat | Asmaul Husna | Detail Surat & Audio | Kumpulan Doa |
 | :---: | :---: | :---: | :---: |
 | ![Daftar Surat](assets/screenshots/1.png) | ![Detail Surat](assets/screenshots/2.png) | ![Asmaul Husna](assets/screenshots/3.png) | ![Doa](assets/screenshots/4.png) |
 
